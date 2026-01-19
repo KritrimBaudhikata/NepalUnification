@@ -1,0 +1,343 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Spectral:ital,wght@0,400;0,700;1,400&family=Mukta:wght@400;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --parchment: #f2ede4;
+  --ink: #2b1f1c;
+  --gold: #c5a059;
+  --wood: #3e2723;
+  --map-bg: #c1b9a9;
+}
+
+@layer base {
+  html {
+    overflow-x: hidden;
+    overflow-y: auto;
+    width: 100%;
+    max-width: 100vw;
+  }
+  
+  body {
+    font-family: 'Mukta', 'Spectral', serif;
+    background-color: #0f0a09;
+    color: var(--parchment);
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    width: 100%;
+    max-width: 100vw;
+  }
+  
+  #app {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 {
+    font-family: 'Cinzel', serif;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+}
+
+@layer components {
+  .corner {
+    position: absolute;
+    width: 25px;
+    height: 25px;
+    border: 3px solid var(--gold);
+    pointer-events: none;
+  }
+  
+  .top-l { 
+    top: -4px; 
+    left: -4px; 
+    border-right: none; 
+    border-bottom: none; 
+  }
+  
+  .top-r { 
+    top: -4px; 
+    right: -4px; 
+    border-left: none; 
+    border-bottom: none; 
+  }
+  
+  .bot-l { 
+    bottom: -4px; 
+    left: -4px; 
+    border-right: none; 
+    border-top: none; 
+  }
+  
+  .bot-r { 
+    bottom: -4px; 
+    right: -4px; 
+    border-left: none; 
+    border-top: none; 
+  }
+
+  .game-btn {
+    background: #5d4a3e;
+    border: 2px solid var(--gold);
+    color: var(--parchment);
+    font-weight: bold;
+    padding: 0.4rem 1rem;
+    text-shadow: 1px 1px 2px black;
+    box-shadow: 0 3px 0 #1a1412;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .game-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #1a1412;
+  }
+  
+  .game-btn.active {
+    background: var(--gold);
+    color: #1a1412;
+    text-shadow: none;
+  }
+
+  .game-card {
+    background: rgba(139, 107, 85, 0.1);
+    border: 1px solid rgba(139, 107, 85, 0.3);
+    padding: 0.5rem;
+    border-radius: 4px;
+    transition: all 0.2s;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  
+  .game-card:hover {
+    background: rgba(197, 160, 89, 0.2);
+    border-color: var(--gold);
+    transform: translateY(-2px);
+  }
+
+  .icon-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--parchment);
+    border: 2px solid var(--ink);
+    border-radius: 3px;
+    font-size: 16px;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); filter: drop-shadow(0 0 0px red); }
+    50% { transform: scale(1.15); filter: drop-shadow(0 0 8px red); }
+    100% { transform: scale(1); filter: drop-shadow(0 0 0px red); }
+  }
+  
+  .gorkha-pulse {
+    animation: pulse 2.5s infinite;
+  }
+
+  /* Timeline Animation Styles */
+  @keyframes route-arrow-pulse {
+    0%, 100% { opacity: 1; transform: translateX(0); }
+    50% { opacity: 0.6; transform: translateX(5px); }
+  }
+  /* Ensure Leaflet markers update properly on zoom/move */
+  .leaflet-marker-icon {
+    position: absolute !important;
+    transform-origin: center center;
+  }
+  
+  /* Ensure GSAP animations don't interfere with Leaflet positioning */
+  .army-marker,
+  .battle-animation,
+  .leader-marker,
+  .animated-route-arrow {
+    position: relative !important;
+  }
+  
+  .army-march,
+  .battle-pulse,
+  .leader-pulse,
+  .route-arrow-pulse {
+    position: relative;
+    display: inline-block;
+    transform-origin: center center;
+  }
+  
+  .route-arrow-pulse {
+    color: #991b1b;
+    font-size: 20px;
+    font-weight: bold;
+    text-shadow: 0 0 3px white;
+    animation: route-arrow-pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes battle-pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.3); opacity: 0.8; }
+  }
+  .battle-pulse {
+    animation: battle-pulse 1s ease-in-out infinite;
+    font-size: 32px;
+    filter: drop-shadow(0 0 8px rgba(255, 0, 0, 0.8));
+  }
+  .battle-victory {
+    filter: drop-shadow(0 0 8px rgba(0, 255, 0, 0.8));
+  }
+  .battle-defeat {
+    filter: drop-shadow(0 0 8px rgba(255, 0, 0, 0.8));
+  }
+
+  @keyframes leader-pulse {
+    0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    50% { transform: scale(1.2) rotate(5deg); opacity: 0.9; }
+  }
+  .leader-pulse {
+    animation: leader-pulse 2s ease-in-out infinite;
+    font-size: 28px;
+    filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.9));
+  }
+
+  @keyframes landmark-selected-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+  .landmark-selected {
+    animation: landmark-selected-pulse 1.5s ease-in-out infinite;
+    z-index: 1000;
+  }
+}
+
+/* Leaflet customizations */
+.leaflet-tile-pane {
+  filter: sepia(0.3) hue-rotate(-10deg) saturate(1.1) contrast(1.2) brightness(0.9);
+}
+
+/* Ensure Leaflet markers update properly on zoom/move */
+.leaflet-marker-icon {
+  position: absolute !important;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+/* Ensure GSAP animations don't interfere with Leaflet positioning */
+.army-marker,
+.battle-animation,
+.leader-marker,
+.animated-route-arrow {
+  position: relative !important;
+}
+
+.army-march,
+.battle-pulse,
+.leader-pulse,
+.route-arrow-pulse {
+  position: relative;
+  display: inline-block;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.historical-label {
+  background: none !important;
+  border: none !important;
+  color: #1a1412 !important;
+  font-weight: 900 !important;
+  font-size: 13px !important;
+  text-shadow: 0 0 4px white, 0 0 4px white;
+  font-family: 'Cinzel', serif !important;
+}
+
+.river-label {
+  background: none !important;
+  border: none !important;
+  color: #2b4a70 !important;
+  font-style: italic !important;
+  font-weight: 800 !important;
+  font-size: 11px !important;
+  text-shadow: 0 0 4px rgba(255,255,255,0.8);
+  font-family: 'Spectral', 'Mukta', serif !important;
+  pointer-events: none;
+}
+
+.valley-cluster-label {
+  background: none !important;
+  border: none !important;
+  color: #3e2723 !important;
+  font-weight: 900 !important;
+  font-size: 18px !important;
+  text-shadow: 0 0 8px rgba(255,255,255,0.8);
+  font-family: 'Cinzel', serif !important;
+}
+
+.hud-overlay {
+  position: absolute;
+  background: rgba(43, 31, 28, 0.9);
+  border: 2px solid var(--gold);
+  padding: 6px 10px;
+  border-radius: 4px;
+  z-index: 1000;
+}
+
+/* Scrollbar styling */
+.scroll-content::-webkit-scrollbar { 
+  width: 6px; 
+}
+
+.scroll-content::-webkit-scrollbar-thumb { 
+  background: #8b6b55; 
+  border-radius: 10px; 
+}
+
+/* Leaflet popup styling */
+.custom-popup-wrapper .leaflet-popup-content-wrapper {
+  background: var(--parchment);
+  color: var(--ink);
+  border-radius: 4px;
+  border: 2px solid #5d4a3e;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.custom-popup-wrapper .leaflet-popup-content {
+  margin: 12px;
+  font-family: 'Mukta', 'Spectral', serif;
+}
+
+.custom-popup-wrapper .leaflet-popup-tip {
+  background: var(--parchment);
+  border: 2px solid #5d4a3e;
+  border-top: none;
+  border-right: none;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  #game-header {
+    padding: 0.5rem;
+  }
+  
+  #game-header h1 {
+    font-size: 0.875rem;
+  }
+  
+  #sidebar {
+    max-height: 40vh;
+  }
+  
+  .hud-overlay {
+    font-size: 0.625rem;
+    padding: 4px 6px;
+  }
+  
+  #landmark-list {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
