@@ -10,6 +10,6 @@ export interface CampaignRoute {
   isSupplyLine?: boolean
   color?: string
   tacticalNotes?: { ne: string; en: string }
-  routeType?: 'ridge-line' | 'valley' | 'supply-line' | 'blockade'
+  routeType?: 'ridge-line' | 'valley' | 'supply-line' | 'blockade' | 'battle'
   seasonalRestrictions?: boolean
 }

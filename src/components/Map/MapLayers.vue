@@ -14,7 +14,7 @@
         <input
           type="checkbox"
           :checked="enabled"
-          @change="toggleLayer(String(layer) as keyof LayerConfig)"
+          @change="toggleLayer(String(layer))"
           class="w-4 h-4 accent-gold"
         />
         <span>{{ getLayerLabel(layer) }}</span>
@@ -79,8 +79,8 @@ const baseLayers = computed(() => {
   return base
 })
 
-function toggleLayer(layer: keyof LayerConfig) {
-  store.toggleLayer(layer)
+function toggleLayer(layer: string) {
+  store.toggleLayer(layer as keyof LayerConfig)
 }
 
 function getLayerLabel(layer: string): string {

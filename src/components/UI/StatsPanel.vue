@@ -60,6 +60,7 @@ import { ChevronDownIcon, ChevronRightIcon } from '@heroicons/vue/24/outline'
 import { useMapStore } from '@/stores/mapStore'
 import { useLandmarks } from '@/composables/useLandmarks'
 import { i18n } from '@/data/i18n'
+import type { Landmark } from '@/types'
 
 const isExpanded = ref(true)
 

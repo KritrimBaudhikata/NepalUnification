@@ -69,7 +69,7 @@ import { useMapStore } from '@/stores/mapStore'
 import { useLandmarks } from '@/composables/useLandmarks'
 import { i18n } from '@/data/i18n'
 import { personalities } from '@/data/personalities'
-import { dibyopadeshQuotes } from '@/data/dibyopadesh'
+// import { dibyopadeshQuotes } from '@/data/dibyopadesh' // Unused - removed to fix build
 import MapRoutes from './MapRoutes.vue'
 import TimelineAnimations from './TimelineAnimations.vue'
 import MapLayers from './MapLayers.vue'
@@ -111,11 +111,11 @@ const landmarkImageMap: Record<string, string> = {
 }
 
 const mapContainer = ref<HTMLElement | null>(null)
-const map = ref<L.Map | null>(null)
+const map = ref<L.Map | null>(null) as any
 const markers: L.Marker[] = []
 const riverLabels: L.Marker[] = []
 let valleyClusterLabel: L.Marker | null = null
-const hoverTimeouts: Map<L.Marker, NodeJS.Timeout> = new Map()
+const hoverTimeouts: Map<L.Marker, number> = new Map()
 
 const store = useMapStore()
 const currentLanguage = computed(() => store.currentLanguage as 'ne' | 'en')
@@ -203,7 +203,7 @@ function initMap() {
       attribution: 'Esri',
       maxZoom: 13
     }
-  ).addTo(map.value)
+  ).addTo(map.value!)
 
   // Update markers on zoom and move - use requestAnimationFrame for smoother updates
   let zoomUpdateFrame: number | null = null
@@ -371,11 +371,6 @@ function renderContent() {
     )
   }
 
-  function getLandmarkTypeLabel(type: string, lang: 'ne' | 'en'): string {
-    const types = i18n[lang].landmarkTypes
-    return types[type as keyof typeof types] || type
-  }
-
   // Render landmarks
   landmarksToRender.forEach((p: Landmark) => {
     // Check if this landmark is selected (use current value, not stale closure)
@@ -398,32 +393,6 @@ function renderContent() {
         offset: [0, 8]
       })
     }
-    const storiesHtml = p.stories && p.stories.length > 0
-      ? `<div class="mt-3 pt-3 border-t border-[#d9c5b2]">
-          <h4 class="text-xs font-bold uppercase text-[#5d4a3e] mb-2">${i18nData.value.historicalStories}</h4>
-          ${p.stories.map((story: any) => `
-            <div class="mb-2">
-              <h5 class="text-xs font-semibold text-ink mb-1">${story.title[lang]}</h5>
-              <p class="text-[11px] leading-relaxed text-ink/70 italic">${story.content[lang]}</p>
-            </div>
-          `).join('')}
-        </div>`
-      : ''
-
-    // Check for Dibyopadesh quote
-    const quote = dibyopadeshQuotes.find((q: any) => q.landmarkId === p.id)
-    const quoteHtml = quote
-      ? `<div class="mt-3 pt-3 border-t border-gold bg-gold/10 p-2 rounded">
-          <p class="text-[10px] italic text-ink/90 mb-1">"${quote.quote[lang]}"</p>
-          <p class="text-[9px] text-ink/60">— ${quote.context[lang]}</p>
-        </div>`
-      : ''
-
-    // Get image for popup
-    const popupImage = landmarkImageMap[p.id]
-    const popupIconHtml = popupImage
-      ? `<img src="${popupImage}" alt="${p.name[lang]}" style="width: 32px; height: 32px; object-fit: contain;" />`
-      : `<span class="text-2xl">${p.icon}</span>`
     
     // Don't bind Leaflet popup - we'll use our custom modal instead
     // marker.bindPopup(...) - REMOVED to prevent double popups
@@ -454,7 +423,7 @@ function renderContent() {
       }
       
       // Set new timeout to open modal after 5 seconds
-      const timeout = setTimeout(() => {
+      const timeout = window.setTimeout(() => {
         store.setSelectedLandmark(p)
         // Check if there's a personality associated with this landmark
         const personality = getPersonalityForLandmark(p.id)
@@ -464,7 +433,7 @@ function renderContent() {
         hoverTimeouts.delete(marker)
       }, 5000) // 5 seconds
       
-      hoverTimeouts.set(marker, timeout)
+      hoverTimeouts.set(marker, timeout as number)
     })
 
     // Clear timeout on mouseout
@@ -498,7 +467,7 @@ watch([mapCenter, mapZoom], ([center, zoom]) => {
       const container = map.value.getContainer()
       if (container && container.offsetParent !== null) {
         const currentCenter = map.value.getCenter()
-        if (currentCenter && map.value._loaded) {
+        if (currentCenter && (map.value as any)._loaded) {
           map.value.setView(center, zoom, { animate: true, duration: 1 })
         }
       }
@@ -516,7 +485,7 @@ watch(selectedLandmark, (landmark) => {
       const container = map.value.getContainer()
       if (container && container.offsetParent !== null) {
         const currentCenter = map.value.getCenter()
-        if (currentCenter && map.value._loaded) {
+        if (currentCenter && (map.value as any)._loaded) {
           // Move map to landmark with smooth animation
           map.value.flyTo(landmark.coords, 12, {
             animate: true,

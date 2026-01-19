@@ -8,7 +8,7 @@ import L from 'leaflet'
 import { gsap } from 'gsap'
 import { useMapStore } from '@/stores/mapStore'
 import { routes } from '@/data/routes'
-import { timelineEvents, getSeasonFromMonth } from '@/data/timelineEvents'
+import { timelineEvents } from '@/data/timelineEvents'
 import { landmarks } from '@/data/landmarks'
 import { bsToCE } from '@/composables/useBSDates'
 import type { CampaignRoute, Landmark } from '@/types'
@@ -134,7 +134,9 @@ function animateRoute(route: CampaignRoute) {
     
     for (let i = 0; i < numArmyMarkers; i++) {
       const waypointIndex = Math.min(i * step, route.waypoints.length - 1)
-      const [lat, lng] = route.waypoints[waypointIndex]
+      const waypoint = route.waypoints[waypointIndex]
+      if (!waypoint) continue
+      const [lat, lng] = waypoint
       
       const armyDiv = document.createElement('div')
       armyDiv.className = 'army-march'
@@ -201,7 +203,9 @@ function animateRoute(route: CampaignRoute) {
 
   // Add animated arrow marker at the end of route (only if map is ready)
   if (route.waypoints.length > 1 && props.map && props.map.getContainer()) {
-    const [lat, lng] = route.waypoints[route.waypoints.length - 1]
+    const lastWaypoint = route.waypoints[route.waypoints.length - 1]
+    if (!lastWaypoint) return
+    const [lat, lng] = lastWaypoint
     
     const arrowDiv = document.createElement('div')
     arrowDiv.className = 'route-arrow-pulse'
@@ -421,7 +425,9 @@ function updateLeaderPositions(ceYear: number) {
         })
         
         try {
-          marker.addTo(props.map)
+          if (props.map) {
+            marker.addTo(props.map)
+          }
         } catch (e) {
           console.warn('Failed to add leader marker:', e)
           return
@@ -709,15 +715,15 @@ function autoFocusOnEvents() {
     if (currentYearEvents.length === 0) return
     
     // Get all landmark coordinates for events
-    const eventCoords: [number, number][] = []
-    currentYearEvents.forEach((event) => {
-      if (event.landmarkId) {
-        const landmark = landmarks.find((l) => l.id === event.landmarkId)
-        if (landmark) {
-          eventCoords.push(landmark.coords as [number, number])
-        }
-      }
-    })
+            const eventCoords: [number, number][] = []
+            currentYearEvents.forEach((event) => {
+              if (event.landmarkId) {
+                const landmark = landmarks.find((l) => l.id === event.landmarkId)
+                if (landmark && Array.isArray(landmark.coords) && landmark.coords.length >= 2) {
+                  eventCoords.push([landmark.coords[0], landmark.coords[1]] as [number, number])
+                }
+              }
+            })
     
     if (eventCoords.length === 0) return
     
@@ -728,7 +734,9 @@ function autoFocusOnEvents() {
     
     if (eventCoords.length === 1) {
       // Single event - center and zoom to it
-      const [lat, lng] = eventCoords[0]
+      const coord = eventCoords[0]
+      if (!coord) return
+      const [lat, lng] = coord
       try {
         props.map.flyTo([lat, lng], 12, {
           animate: true,
